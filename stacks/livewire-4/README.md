@@ -1,7 +1,7 @@
 # `stacks/livewire-4` — Livewire 4 + the two plugins
 
 A minimal Livewire 4 component that downloads, polls and installs an APK
-through `homeside/apk-updater`, and reads connectivity through
+through `homeside/nativephp-apk-updater`, and reads connectivity through
 `homeside/nativephp-network`.
 
 It is **not** shipped in the demo APK: one app cannot load Livewire 3 and

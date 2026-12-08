@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Download, Install, Status } from '../../../../../vendor/homeside/apk-updater/resources/js/index.js';
+import { Download, Install, Status } from '../../../../../vendor/homeside/nativephp-apk-updater/resources/js/index.js';
 import { Listen } from '../../../../../vendor/homeside/nativephp-network/resources/js/index.js';
 
 const url = 'https://example.test/app.apk';

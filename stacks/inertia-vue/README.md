@@ -22,7 +22,7 @@ entry and runs its client tests.
 build step, no package to publish:
 
 ```js
-import { Download, Status, Install } from '../../../../../vendor/homeside/apk-updater/resources/js/index.js';
+import { Download, Status, Install } from '../../../../../vendor/homeside/nativephp-apk-updater/resources/js/index.js';
 import { Listen } from '../../../../../vendor/homeside/nativephp-network/resources/js/index.js';
 
 const { id } = await Download('https://example.com/app.apk', { fileName: 'app.apk' });

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2d7b951f4fc81adb5b47279f74fc3291",
+    "content-hash": "c9a4706e709c854bceb6509358d9401c",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1287,17 +1287,17 @@
             "time": "2026-08-24T17:13:02+00:00"
         },
         {
-            "name": "homeside/apk-updater",
+            "name": "homeside/nativephp-apk-updater",
             "version": "dev-develop",
             "source": {
                 "type": "git",
                 "url": "https://github.com/HomeSideApp/nativephp-apk-updater.git",
-                "reference": "728813bc7bd992e78b99daf6b1e4804cc58de604"
+                "reference": "f4adaa9151e879a8553faf0a9741f8d4715690d9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/HomeSideApp/nativephp-apk-updater/zipball/728813bc7bd992e78b99daf6b1e4804cc58de604",
-                "reference": "728813bc7bd992e78b99daf6b1e4804cc58de604",
+                "url": "https://api.github.com/repos/HomeSideApp/nativephp-apk-updater/zipball/f4adaa9151e879a8553faf0a9741f8d4715690d9",
+                "reference": "f4adaa9151e879a8553faf0a9741f8d4715690d9",
                 "shasum": ""
             },
             "require": {
@@ -1318,6 +1318,9 @@
                     "aliases": {
                         "ApkUpdater": "Homeside\\ApkUpdater\\Facades\\ApkUpdater"
                     }
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
                 }
             },
             "autoload": {
@@ -1361,10 +1364,10 @@
                 "updater"
             ],
             "support": {
-                "source": "https://github.com/HomeSideApp/nativephp-apk-updater/tree/develop",
-                "issues": "https://github.com/HomeSideApp/nativephp-apk-updater/issues"
+                "issues": "https://github.com/HomeSideApp/nativephp-apk-updater/issues",
+                "source": "https://github.com/HomeSideApp/nativephp-apk-updater"
             },
-            "time": "2026-11-19T21:54:09+00:00"
+            "time": "2026-12-08T10:03:10+00:00"
         },
         {
             "name": "homeside/nativephp-network",
@@ -1372,12 +1375,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/HomeSideApp/nativephp-network.git",
-                "reference": "5eee029374527523c2ef0d0cd814d38e302996cd"
+                "reference": "edede01b38bf490318ca10f213e055b147e36cec"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/HomeSideApp/nativephp-network/zipball/5eee029374527523c2ef0d0cd814d38e302996cd",
-                "reference": "5eee029374527523c2ef0d0cd814d38e302996cd",
+                "url": "https://api.github.com/repos/HomeSideApp/nativephp-network/zipball/edede01b38bf490318ca10f213e055b147e36cec",
+                "reference": "edede01b38bf490318ca10f213e055b147e36cec",
                 "shasum": ""
             },
             "require": {
@@ -1396,6 +1399,9 @@
                     "providers": [
                         "HomeSide\\Network\\NetworkServiceProvider"
                     ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
                 }
             },
             "autoload": {
@@ -1408,26 +1414,41 @@
                     "HomeSide\\Network\\Tests\\": "tests/"
                 }
             },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "lint": [
+                    "pint"
+                ],
+                "test:lint": [
+                    "pint --test"
+                ]
+            },
             "license": [
                 "MIT"
             ],
             "authors": [
                 {
-                    "name": "HomeSide"
+                    "name": "HomeSide",
+                    "homepage": "https://github.com/HomeSideApp"
                 }
             ],
             "description": "Connectivity status and change events for NativePHP apps: know when the device is online, on which network, and run something when it comes back.",
+            "homepage": "https://github.com/HomeSideApp/nativephp-network",
             "keywords": [
+                "android",
                 "connectivity",
                 "nativephp",
+                "nativephp-mobile",
                 "network",
                 "offline"
             ],
             "support": {
-                "source": "https://github.com/HomeSideApp/nativephp-network/tree/develop",
-                "issues": "https://github.com/HomeSideApp/nativephp-network/issues"
+                "issues": "https://github.com/HomeSideApp/nativephp-network/issues",
+                "source": "https://github.com/HomeSideApp/nativephp-network"
             },
-            "time": "2026-12-05T17:13:01+00:00"
+            "time": "2026-12-08T10:03:10+00:00"
         },
         {
             "name": "laravel/framework",
@@ -9548,7 +9569,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "homeside/apk-updater": 20,
+        "homeside/nativephp-apk-updater": 20,
         "homeside/nativephp-network": 20
     },
     "prefer-stable": true,

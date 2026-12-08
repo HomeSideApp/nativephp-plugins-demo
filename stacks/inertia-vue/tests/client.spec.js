@@ -6,7 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Download, Install, Status } from '../../../vendor/homeside/apk-updater/resources/js/index.js';
+import { Download, Install, Status } from '../../../vendor/homeside/nativephp-apk-updater/resources/js/index.js';
 import { Listen, Status as NetworkStatus } from '../../../vendor/homeside/nativephp-network/resources/js/index.js';
 
 const ENDPOINT = '/_native/api/call';
