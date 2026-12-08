@@ -10,7 +10,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PHP_VERSION: '8.4'
+  # nativephp/mobile pulls endroid/qr-code, which requires php ^8.5: below that
+  # `composer install` cannot resolve, so the app itself is 8.5-only.
+  PHP_VERSION: '8.5'
   NODE_VERSION: '24'
 
 jobs:
@@ -108,6 +110,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The stack pages import the plugin clients from their installed Composer
+      # packages, so vendor/ has to exist before Vite or vitest run.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, sqlite3, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -128,6 +142,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Same reason as the Vue job: the pages import the clients from vendor/.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, sqlite3, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -161,8 +186,8 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Validate homeside/apk-updater
-        run: php artisan native:plugin:validate vendor/homeside/apk-updater
+      - name: Validate homeside/nativephp-apk-updater
+        run: php artisan native:plugin:validate vendor/homeside/nativephp-apk-updater
 
       - name: Validate homeside/nativephp-network
         run: php artisan native:plugin:validate vendor/homeside/nativephp-network
