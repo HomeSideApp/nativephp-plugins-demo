@@ -1,58 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# nativephp-plugins-demo
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A small NativePHP Mobile app that exercises two community plugins on a real
+device, so you can see them work without building anything:
 
-## About Laravel
+- **[homeside/nativephp-apk-updater](https://github.com/HomeSideApp/nativephp-apk-updater)** — self-hosted APK updates: download, checksum, system installer.
+- **[homeside/nativephp-network](https://github.com/HomeSideApp/nativephp-network)** — connectivity status and change events.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Both screens are EDGE native UI (`NativeComponent` + SwiftUI/Compose), not web
+views.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Install the demo
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Download the APK from the [latest release](../../releases/latest) and sideload
+it. The app needs *install unknown apps* for itself, which is exactly the flow
+the updater plugin drives: it tells you when the permission is missing and opens
+the right settings screen.
 
-## Learning Laravel
+## What to look at
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Updater** (`/`) — shows the installed build, the channel selector, and the
+whole update cycle: check → download with progress → install.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Connectivity** (`/connectivity`) — the current status, a live log of
+`NetworkStatusChanged`, and a `whenOnline()` one-shot. Turn airplane mode on and
+off; each transition appends a line, and the one-shot fires once.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Two channels, like a real app
 
-## Agentic Development
+The plugin never decides whether an update exists. This app does, with the same
+policy the HomeSide app uses (`app/Services/UpdateChannel.php`):
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Channel | Release | Manifest URL |
+|---|---|---|
+| `dev` | moving tag `dev-latest`, rewritten on every build | `…/releases/download/dev-latest/latest.json` |
+| `stable` | the repository's latest release | `…/releases/latest/download/latest.json` |
 
-```bash
-composer require laravel/boost --dev
+Each channel publishes a `latest.json` asset next to the APK:
 
-php artisan boost:install
+```json
+{
+    "version": "0.2.0",
+    "version_code": 2,
+    "min_version_code": 0,
+    "apk_url": "https://github.com/…/releases/download/dev-latest/app-0.2.0.apk",
+    "sha256": "…64 hex chars…",
+    "notes": "What changed"
+}
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Rules the app enforces:
 
-## Contributing
+- a check is cached for 5 minutes unless you press *Check for updates now*;
+- switching channel throws the previous channel's result away;
+- a build whose `version_code` is already higher than the manifest is **never**
+  offered a downgrade;
+- `min_version_code` turns the update into a required one;
+- every failure is shown as `unavailable` with a message; the check never throws
+  into the screen.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Publish a channel
 
-## Code of Conduct
+```bash
+php artisan native:package          # produces the APK
+bin/publish-channel.sh dev    build/app-dev.apk     12 0.3.0 "Retry the download on failure"
+bin/publish-channel.sh stable build/app-release.apk 10 0.2.0
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The script computes the SHA-256, writes `latest.json`, uploads both assets to
+the channel's release, and refuses to publish a `version_code` lower than the
+one already on that channel. It needs `gh` and `jq`.
 
-## Security Vulnerabilities
+## The four frontend stacks
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+One app cannot load Livewire 3 and Livewire 4 at once, nor two Inertia adapters
+in one bundle, so the four integrations live in `stacks/` and are run by CI:
+
+| Stack | Where | What is proven |
+|---|---|---|
+| Livewire 3 | `stacks/livewire-3` | facade call from a component + `#[On]` event listener |
+| Livewire 4 | `stacks/livewire-4` | the same code against `livewire/livewire:^4` |
+| Inertia + Vue | `stacks/inertia-vue` | page imports the plugin's JavaScript client and compiles |
+| Inertia + React | `stacks/inertia-react` | the same, with the React adapter |
+
+CI runs one job per stack: `composer require livewire/livewire:^3|^4` for the
+Livewire ones, `npm run build` plus `npx vitest run` for the JavaScript ones.
+`vitest` asserts the exact request bodies the clients post to
+`/_native/api/call`.
+
+## What this demo does not cover
+
+- **iOS.** Both plugins are Android-only; the demo is built for Android.
+- **Silent install.** Android always shows its own confirmation screen; the
+  plugin cannot bypass it.
+- **A signed release pipeline.** The publish script expects an APK you built
+  locally with your own keystore. It does not build or sign anything.
+- **Real update delivery in CI.** CI proves the app compiles and the plugin
+  contract holds; publishing a channel is a human step.
+
+## Requirements
+
+- PHP 8.3+, Composer, Node 20+ for the stack tests
+- `nativephp/mobile` 4.9+, Android SDK 29+ (JDK 17 and the SDK for a device build)
+
+## Development
+
+```bash
+composer install
+php artisan native:run          # build and launch on a connected device
+php artisan test                # app suite; stack tests skip when their framework is absent
+npm install && npm run build    # both JavaScript stack entries
+npx vitest run                  # the JavaScript client contract
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT. See [LICENSE](LICENSE).
