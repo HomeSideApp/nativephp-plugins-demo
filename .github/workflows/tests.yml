@@ -1,0 +1,168 @@
+name: tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_VERSION: '8.4'
+  NODE_VERSION: '24'
+
+jobs:
+  # The app itself. Livewire is not installed here, so the stack tests that need
+  # it skip themselves and this job stays faithful to what the APK ships.
+  php:
+    name: app (pint + phpunit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, sqlite3, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare the environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Code style
+        run: vendor/bin/pint --test
+
+      - name: Tests
+        run: php artisan test
+
+  # One app cannot load Livewire 3 and Livewire 4 at once, so each major gets its
+  # own job. The component is the same; only the constraint differs.
+  livewire-3:
+    name: Livewire 3 stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, sqlite3, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare the environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Install Livewire 3
+        run: composer require livewire/livewire:^3 --no-interaction --no-progress
+
+      - name: Stack test
+        run: php artisan test --filter=Livewire
+
+  livewire-4:
+    name: Livewire 4 stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, sqlite3, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare the environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Install Livewire 4
+        run: composer require livewire/livewire:^4 --no-interaction --no-progress
+
+      - name: Stack test
+        run: php artisan test --filter=Livewire
+
+  # The two Inertia stacks build and test together: `npm run build` compiles both
+  # entries (so each page must typecheck-free compile and import both plugin
+  # clients), and the vitest specs pin the request each client posts.
+  inertia-vue:
+    name: Inertia + Vue stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Build both stack entries
+        run: npm run build
+
+      - name: JavaScript client tests
+        run: npx vitest run
+
+  inertia-react:
+    name: Inertia + React stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Build both stack entries
+        run: npm run build
+
+      - name: JavaScript client tests
+        run: npx vitest run
+
+  # Both plugins have to pass NativePHP's own validator, with no errors.
+  plugins:
+    name: plugin validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, sqlite3, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Validate homeside/apk-updater
+        run: php artisan native:plugin:validate vendor/homeside/apk-updater
+
+      - name: Validate homeside/nativephp-network
+        run: php artisan native:plugin:validate vendor/homeside/nativephp-network
