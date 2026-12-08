@@ -63,6 +63,11 @@ final class Connectivity extends NativeComponent
         $this->append('status() re-read');
     }
 
+    public function goToUpdater(): void
+    {
+        $this->navigate('/updater');
+    }
+
     #[On(NetworkStatusChanged::class)]
     public function onNetworkStatus(bool $online = false, string $type = 'none', bool $metered = false): void
     {

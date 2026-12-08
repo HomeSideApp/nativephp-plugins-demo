@@ -22,6 +22,8 @@
         <button variant="secondary" size="sm" @press="armWhenOnline">Arm whenOnline()</button>
     </row>
 
+    <button variant="ghost" size="sm" @press="goToUpdater">← Back to updates</button>
+
     <text class="text-xs text-zinc-500">
         {{ $whenOnlineArmed ? 'whenOnline() is armed: it should fire once when the connection returns.' : 'whenOnline() is idle.' }}
     </text>

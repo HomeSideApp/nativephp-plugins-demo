@@ -146,6 +146,11 @@ final class Updater extends NativeComponent
             : 'The system installer is open. Confirm it there.';
     }
 
+    public function goToConnectivity(): void
+    {
+        $this->navigate('/connectivity');
+    }
+
     public function openInstallSettings(): void
     {
         $result = ApkUpdater::openInstallSettings();
