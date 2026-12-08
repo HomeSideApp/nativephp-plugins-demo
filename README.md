@@ -11,10 +11,15 @@ views.
 
 ## Install the demo
 
-Download the APK from the [latest release](../../releases/latest) and sideload
-it. The app needs *install unknown apps* for itself, which is exactly the flow
-the updater plugin drives: it tells you when the permission is missing and opens
-the right settings screen.
+Each channel publishes its own APK as a release asset (see
+[Two channels](#two-channels-like-a-real-app)). Download the one from the `dev`
+or `stable` release and sideload it. The app needs *install unknown apps* for
+itself, which is exactly the flow the updater plugin drives: it tells you when
+the permission is missing and opens the right settings screen.
+
+Until the first channel is published there is nothing to download yet: build it
+yourself with `php artisan native:package` and publish it with
+`bin/publish-channel.sh`.
 
 ## What to look at
 
