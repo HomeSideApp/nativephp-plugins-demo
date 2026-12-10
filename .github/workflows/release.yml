@@ -39,6 +39,11 @@ jobs:
     name: build and publish
     runs-on: ubuntu-latest
 
+    # Every `gh` call in this job needs it: without a token the step fails with
+    # an authentication error, and the release is never created.
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
     steps:
       - uses: actions/checkout@v5
 
