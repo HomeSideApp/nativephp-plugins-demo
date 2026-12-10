@@ -117,6 +117,10 @@ jobs:
             --output dist
         env:
           NATIVEPHP_APP_ID: ${{ env.APP_ID }}
+          # Also stamp the APK metadata, so Android's own app info shows the same
+          # version the app displays from config/build.php.
+          NATIVEPHP_APP_VERSION: ${{ steps.meta.outputs.version }}
+          NATIVEPHP_APP_VERSION_CODE: ${{ steps.meta.outputs.code }}
           NATIVEPHP_ANDROID_SDK_LOCATION: ${{ env.ANDROID_HOME }}
 
       - name: Write the channel manifest
