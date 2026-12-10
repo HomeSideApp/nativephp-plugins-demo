@@ -7,8 +7,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "homeside/nativephp-apk-updater": "dev-develop",
-        "homeside/nativephp-network": "dev-develop",
+        "homeside/nativephp-apk-updater": "^1.0.0",
+        "homeside/nativephp-network": "^1.0.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "nativephp/mobile": "^4.9",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c9a4706e709c854bceb6509358d9401c",
+    "content-hash": "4901bea029eb9cf1e9c7a8c277ff4dcf",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1288,16 +1288,16 @@
         },
         {
             "name": "homeside/nativephp-apk-updater",
-            "version": "dev-develop",
+            "version": "v1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/HomeSideApp/nativephp-apk-updater.git",
-                "reference": "f4adaa9151e879a8553faf0a9741f8d4715690d9"
+                "reference": "37fb5f0dc57d582ae96d352f344cebf6ae2f7562"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/HomeSideApp/nativephp-apk-updater/zipball/f4adaa9151e879a8553faf0a9741f8d4715690d9",
-                "reference": "f4adaa9151e879a8553faf0a9741f8d4715690d9",
+                "url": "https://api.github.com/repos/HomeSideApp/nativephp-apk-updater/zipball/37fb5f0dc57d582ae96d352f344cebf6ae2f7562",
+                "reference": "37fb5f0dc57d582ae96d352f344cebf6ae2f7562",
                 "shasum": ""
             },
             "require": {
@@ -1308,7 +1308,6 @@
                 "laravel/pint": "^1.27",
                 "phpunit/phpunit": "^11.5|^12.0"
             },
-            "default-branch": true,
             "type": "nativephp-plugin",
             "extra": {
                 "laravel": {
@@ -1367,20 +1366,20 @@
                 "issues": "https://github.com/HomeSideApp/nativephp-apk-updater/issues",
                 "source": "https://github.com/HomeSideApp/nativephp-apk-updater"
             },
-            "time": "2026-12-08T10:03:10+00:00"
+            "time": "2026-12-10T15:29:31+00:00"
         },
         {
             "name": "homeside/nativephp-network",
-            "version": "dev-develop",
+            "version": "v1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/HomeSideApp/nativephp-network.git",
-                "reference": "edede01b38bf490318ca10f213e055b147e36cec"
+                "reference": "9886eb7877e16d220710af9ce87ff0ba7bb00f98"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/HomeSideApp/nativephp-network/zipball/edede01b38bf490318ca10f213e055b147e36cec",
-                "reference": "edede01b38bf490318ca10f213e055b147e36cec",
+                "url": "https://api.github.com/repos/HomeSideApp/nativephp-network/zipball/9886eb7877e16d220710af9ce87ff0ba7bb00f98",
+                "reference": "9886eb7877e16d220710af9ce87ff0ba7bb00f98",
                 "shasum": ""
             },
             "require": {
@@ -1392,7 +1391,6 @@
                 "laravel/pint": "^1.27",
                 "phpunit/phpunit": "^11.5|^12.0"
             },
-            "default-branch": true,
             "type": "nativephp-plugin",
             "extra": {
                 "laravel": {
@@ -1448,7 +1446,7 @@
                 "issues": "https://github.com/HomeSideApp/nativephp-network/issues",
                 "source": "https://github.com/HomeSideApp/nativephp-network"
             },
-            "time": "2026-12-08T10:03:10+00:00"
+            "time": "2026-12-10T15:29:33+00:00"
         },
         {
             "name": "laravel/framework",
@@ -9568,10 +9566,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "homeside/nativephp-apk-updater": 20,
-        "homeside/nativephp-network": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
