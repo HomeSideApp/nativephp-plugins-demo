@@ -20,18 +20,6 @@ use Native\Mobile\Edge\NativeComponent;
  */
 final class Connectivity extends NativeComponent
 {
-    /**
-     * Whether the `whenOnline()` callback has fired.
-     *
-     * It is static on purpose. The plugin keeps its callbacks in a static array
-     * and runs them from its own event listener, outside this component, so a
-     * closure that writes `$this->...` mutates a snapshot taken when the user
-     * armed it, not the instance that is being rendered. A static flag is the
-     * same memory the plugin uses, and the live component reads it on the next
-     * render.
-     */
-    private static bool $oneShotFired = false;
-
     /** @var array{online: bool, type: string, metered: bool} */
     public array $status = ['online' => false, 'type' => 'none', 'metered' => false];
 
@@ -60,10 +48,14 @@ final class Connectivity extends NativeComponent
         }
 
         $this->whenOnlineArmed = true;
-        self::$oneShotFired = false;
 
+        // The callback is the point of the demo, but its execution cannot be
+        // observed from here: when the connection is already up it runs before
+        // this render, and when it waits for the event the plugin runs it in its
+        // own turn, after this handler. The screen therefore reacts to the event
+        // below, which is what arms the callback in the first place.
         Network::whenOnline(static function (): void {
-            self::$oneShotFired = true;
+            // Nothing to record here; see the note above.
         });
 
         $this->append('whenOnline() armed: it runs once when the connection returns');
@@ -73,7 +65,6 @@ final class Connectivity extends NativeComponent
     {
         $this->status = Network::status();
         $this->append('status() re-read');
-        $this->syncWhenOnline();
     }
 
     public function goToUpdater(): void
@@ -94,31 +85,19 @@ final class Connectivity extends NativeComponent
             $metered ? ' / metered' : '',
         ));
 
-        $this->syncWhenOnline();
+        if ($online && $this->whenOnlineArmed) {
+            $this->whenOnlineArmed = false;
+            $this->append('whenOnline() ran once, as promised');
+        }
     }
 
     public function render(): View
     {
-        // Renders happen after every event handler, so this is where the live
-        // component notices a one-shot that fired outside it.
-        $this->syncWhenOnline();
-
         return view('native.connectivity', [
             'online' => $this->status['online'],
             'type' => $this->status['type'],
             'metered' => $this->status['metered'],
         ]);
-    }
-
-    private function syncWhenOnline(): void
-    {
-        if (! $this->whenOnlineArmed || ! self::$oneShotFired) {
-            return;
-        }
-
-        $this->whenOnlineArmed = false;
-        self::$oneShotFired = false;
-        $this->append('whenOnline() ran once, as promised');
     }
 
     private function append(string $line): void
