@@ -124,20 +124,37 @@ jobs:
           set -euo pipefail
           TAG="dev-latest"
           # `asset` was written to $GITHUB_ENV by the previous step, so it is a
-          # shell variable here; `${{ env.asset }}` would have been resolved
-          # before the build ran and come out empty.
+          # shell variable here.
           APK="dist/$asset"
           test -f "$APK"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" dist/latest.json --clobber
-          else
-            # A pre-release keeps it out of `releases/latest`, which is the
-            # `stable` channel's manifest URL.
-            gh release create "$TAG" "$APK" dist/latest.json \
-              --title "Development build" \
-              --prerelease \
-              --notes "Automated dev channel: the newest build on \`dev\`."
-          fi
+
+          # The first attempt got HTTP 500 from the releases endpoint, which is a
+          # server-side failure rather than a bad request, so retry with backoff
+          # instead of failing the build. An existing release is not an error:
+          # the assets are uploaded over the current ones.
+          publish() {
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "$APK" dist/latest.json --clobber
+            else
+              gh release create "$TAG" "$APK" dist/latest.json \
+                --title "Development build" \
+                --prerelease \
+                --notes "Automated dev channel build ${asset}"
+            fi
+          }
+
+          for attempt in 1 2 3 4; do
+            if publish; then
+              echo "published on attempt ${attempt}"
+              exit 0
+            fi
+            wait=$((attempt * 15))
+            echo "attempt ${attempt} failed; retrying in ${wait}s" >&2
+            sleep "${wait}"
+          done
+
+          echo "could not publish the release after 4 attempts" >&2
+          exit 1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
