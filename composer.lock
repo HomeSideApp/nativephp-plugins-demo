@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4901bea029eb9cf1e9c7a8c277ff4dcf",
+    "content-hash": "6f8909a7467900ec17868a647dd9e646",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1288,16 +1288,16 @@
         },
         {
             "name": "homeside/nativephp-apk-updater",
-            "version": "v1.0.0",
+            "version": "1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/HomeSideApp/nativephp-apk-updater.git",
-                "reference": "37fb5f0dc57d582ae96d352f344cebf6ae2f7562"
+                "reference": "0c66fd33153a4513848e032ca9c30bb7767d4b42"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/HomeSideApp/nativephp-apk-updater/zipball/37fb5f0dc57d582ae96d352f344cebf6ae2f7562",
-                "reference": "37fb5f0dc57d582ae96d352f344cebf6ae2f7562",
+                "url": "https://api.github.com/repos/HomeSideApp/nativephp-apk-updater/zipball/0c66fd33153a4513848e032ca9c30bb7767d4b42",
+                "reference": "0c66fd33153a4513848e032ca9c30bb7767d4b42",
                 "shasum": ""
             },
             "require": {
@@ -1311,12 +1311,12 @@
             "type": "nativephp-plugin",
             "extra": {
                 "laravel": {
-                    "providers": [
-                        "Homeside\\ApkUpdater\\ApkUpdaterServiceProvider"
-                    ],
                     "aliases": {
                         "ApkUpdater": "Homeside\\ApkUpdater\\Facades\\ApkUpdater"
-                    }
+                    },
+                    "providers": [
+                        "Homeside\\ApkUpdater\\ApkUpdaterServiceProvider"
+                    ]
                 },
                 "nativephp": {
                     "manifest": "nativephp.json"
@@ -1327,22 +1327,7 @@
                     "Homeside\\ApkUpdater\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Homeside\\ApkUpdater\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "phpunit"
-                ],
-                "lint": [
-                    "pint"
-                ],
-                "test:lint": [
-                    "pint --test"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1366,20 +1351,20 @@
                 "issues": "https://github.com/HomeSideApp/nativephp-apk-updater/issues",
                 "source": "https://github.com/HomeSideApp/nativephp-apk-updater"
             },
-            "time": "2026-12-10T15:29:31+00:00"
+            "time": "2026-12-10T16:08:41+00:00"
         },
         {
             "name": "homeside/nativephp-network",
-            "version": "v1.0.0",
+            "version": "1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/HomeSideApp/nativephp-network.git",
-                "reference": "9886eb7877e16d220710af9ce87ff0ba7bb00f98"
+                "reference": "820161c0a23dab0ebec025586e41e9046ba33630"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/HomeSideApp/nativephp-network/zipball/9886eb7877e16d220710af9ce87ff0ba7bb00f98",
-                "reference": "9886eb7877e16d220710af9ce87ff0ba7bb00f98",
+                "url": "https://api.github.com/repos/HomeSideApp/nativephp-network/zipball/820161c0a23dab0ebec025586e41e9046ba33630",
+                "reference": "820161c0a23dab0ebec025586e41e9046ba33630",
                 "shasum": ""
             },
             "require": {
@@ -1407,22 +1392,7 @@
                     "HomeSide\\Network\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "HomeSide\\Network\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "phpunit"
-                ],
-                "lint": [
-                    "pint"
-                ],
-                "test:lint": [
-                    "pint --test"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1446,7 +1416,7 @@
                 "issues": "https://github.com/HomeSideApp/nativephp-network/issues",
                 "source": "https://github.com/HomeSideApp/nativephp-network"
             },
-            "time": "2026-12-10T15:29:33+00:00"
+            "time": "2026-12-10T16:08:43+00:00"
         },
         {
             "name": "laravel/framework",
