@@ -43,6 +43,10 @@ final class UpdateChannel
 
     private const string KEY_CHECKED_AT = 'demo.updates.checked_at';
 
+    private const string KEY_INSTALLED_CODE = 'demo.updates.installed_code';
+
+    private const string KEY_INSTALLED_VERSION = 'demo.updates.installed_version';
+
     /**
      * @return array<string, array{label: string, manifest: string}>
      */
@@ -92,12 +96,39 @@ final class UpdateChannel
 
     public function currentVersion(): string
     {
-        return (string) config('nativephp.version', '0.0.0');
+        $version = (string) config('nativephp.version', 'unknown');
+
+        // NativePHP reports DEBUG when the build carries no version, which is
+        // what a local debug build looks like.
+        if ($version === 'DEBUG' || $version === '') {
+            return (string) (Cache::get(self::KEY_INSTALLED_VERSION) ?: 'dev');
+        }
+
+        return $version;
     }
 
     public function currentVersionCode(): int
     {
-        return (int) config('nativephp.version_code', 0);
+        // The PHP runtime does not receive the APK's versionCode, so the build
+        // it ships with reports the config default. Remembering the code of the
+        // build this session installed keeps the demo honest: after installing
+        // 2 the screen stops offering 2.
+        $built = (int) config('nativephp.version_code', 1);
+        $installed = (int) Cache::get(self::KEY_INSTALLED_CODE, 0);
+
+        return max($built, $installed);
+    }
+
+    /**
+     * Records the build the user just handed to the system installer.
+     *
+     * Best effort on purpose: the installer can still be cancelled, so this is
+     * what the app believes it is running, not proof of what is installed.
+     */
+    public function markInstalled(int $versionCode, string $version): void
+    {
+        Cache::forever(self::KEY_INSTALLED_CODE, $versionCode);
+        Cache::forever(self::KEY_INSTALLED_VERSION, $version);
     }
 
     /**

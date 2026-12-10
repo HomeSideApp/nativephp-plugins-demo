@@ -144,6 +144,13 @@ final class Updater extends NativeComponent
         $this->notice = isset($result['error'])
             ? (string) ($result['message'] ?? $result['error'])
             : 'The system installer is open. Confirm it there.';
+
+        if (! isset($result['error'])) {
+            app(UpdateChannel::class)->markInstalled(
+                (int) ($this->update['latest_version_code'] ?? 0),
+                (string) ($this->update['latest_version'] ?? ''),
+            );
+        }
     }
 
     public function goToConnectivity(): void
