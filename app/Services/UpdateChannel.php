@@ -96,6 +96,12 @@ final class UpdateChannel
 
     public function currentVersion(): string
     {
+        $built = config('build.version');
+
+        if (is_string($built) && $built !== '') {
+            return $built;
+        }
+
         $version = (string) config('nativephp.version', 'unknown');
 
         // NativePHP reports DEBUG when the build carries no version, which is
@@ -109,14 +115,13 @@ final class UpdateChannel
 
     public function currentVersionCode(): int
     {
-        // The PHP runtime does not receive the APK's versionCode, so the build
-        // it ships with reports the config default. Remembering the code of the
-        // build this session installed keeps the demo honest: after installing
-        // 2 the screen stops offering 2.
-        $built = (int) config('nativephp.version_code', 1);
-        $installed = (int) Cache::get(self::KEY_INSTALLED_CODE, 0);
+        $built = config('build.code');
 
-        return max($built, $installed);
+        if (is_numeric($built)) {
+            return (int) $built;
+        }
+
+        return (int) config('nativephp.version_code', 1);
     }
 
     /**

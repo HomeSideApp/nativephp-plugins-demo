@@ -1,18 +1,20 @@
 name: release
 
-# Publishes the `dev` channel: an APK plus the latest.json manifest the app
-# fetches. Runs on every push to main (docs-only pushes are skipped) and can be
-# triggered by hand with an explicit version.
+# Two channels, one per branch:
+#
+#   develop -> dev     pre-release `dev-0.1.<run>`, and the `dev-latest` release
+#                      carries the moving latest.json the app fetches
+#   main    -> stable  release `v1.0.<run>` with the APK and its manifest;
+#                      `releases/latest` is the stable manifest URL
+#
+# Every build keeps its own release, so an older version stays downloadable and a
+# reviewer can install it and then watch the app offer the newer one.
 on:
   push:
-    branches: [main]
+    branches: [develop, main]
     paths-ignore:
       - '**.md'
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'SemVer version for this build (defaults to 0.1.<run number>)'
-        required: false
 
 permissions:
   contents: write
@@ -33,8 +35,8 @@ env:
   APP_ID: com.homeside.pluginsdemo
 
 jobs:
-  dev-channel:
-    name: build and publish the dev channel
+  release:
+    name: build and publish
     runs-on: ubuntu-latest
 
     steps:
@@ -56,23 +58,52 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Resolve the build version
-        id: version
+      - name: Resolve channel, version and code
+        id: meta
         run: |
-          VERSION="${{ github.event.inputs.version }}"
-          if [ -z "$VERSION" ]; then
-            VERSION="0.1.${{ github.run_number }}"
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            CHANNEL=stable
+            VERSION="1.0.$GITHUB_RUN_NUMBER"
+            # Stable builds are always above any dev build, so switching from
+            # dev to stable offers an update instead of a downgrade.
+            CODE=$((1000 + GITHUB_RUN_NUMBER))
+            TAG="v$VERSION"
+            PRE="--prerelease=false"
+          else
+            CHANNEL=dev
+            VERSION="0.1.$GITHUB_RUN_NUMBER"
+            CODE=$GITHUB_RUN_NUMBER
+            TAG="dev-$VERSION"
+            PRE="--prerelease"
           fi
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-          echo "Building $VERSION (code ${{ github.run_number }})"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+          echo "$CHANNEL $VERSION (code $CODE) -> $TAG"
+
+      - name: Stamp the build information
+        run: |
+          set -euo pipefail
+          cat > config/build.php <<PHP
+          <?php
+
+          declare(strict_types=1);
+
+          // Written by .github/workflows/release.yml before packaging.
+          return [
+              'version' => '${{ steps.meta.outputs.version }}',
+              'code' => ${{ steps.meta.outputs.code }},
+          ];
+          PHP
+          cat config/build.php
 
       - name: Install the native project
         run: php artisan native:install android --no-interaction
         env:
           NATIVEPHP_APP_ID: ${{ env.APP_ID }}
-          NATIVEPHP_APP_VERSION: ${{ steps.version.outputs.version }}
-          NATIVEPHP_APP_VERSION_CODE: ${{ steps.version.outputs.code }}
           NATIVEPHP_ANDROID_SDK_LOCATION: ${{ env.ANDROID_HOME }}
 
       - name: Package a signed APK
@@ -86,21 +117,17 @@ jobs:
             --output dist
         env:
           NATIVEPHP_APP_ID: ${{ env.APP_ID }}
-          NATIVEPHP_APP_VERSION: ${{ steps.version.outputs.version }}
-          NATIVEPHP_APP_VERSION_CODE: ${{ steps.version.outputs.code }}
           NATIVEPHP_ANDROID_SDK_LOCATION: ${{ env.ANDROID_HOME }}
 
       - name: Write the channel manifest
         run: |
           set -euo pipefail
-          VERSION="${{ steps.version.outputs.version }}"
-          CODE="${{ steps.version.outputs.code }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          CODE="${{ steps.meta.outputs.code }}"
+          TAG="${{ steps.meta.outputs.tag }}"
 
           APK_SOURCE="$(find dist -name '*.apk' -type f | head -1)"
-          if [ -z "$APK_SOURCE" ]; then
-            echo "no APK was produced in dist/" >&2
-            exit 1
-          fi
+          test -n "$APK_SOURCE"
 
           APK_NAME="app-${VERSION}.apk"
           cp "$APK_SOURCE" "dist/$APK_NAME"
@@ -110,54 +137,82 @@ jobs:
             --arg version "$VERSION" \
             --argjson version_code "$CODE" \
             --argjson min_version_code 0 \
-            --arg apk_url "https://github.com/${GITHUB_REPOSITORY}/releases/download/dev-latest/${APK_NAME}" \
+            --arg apk_url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${APK_NAME}" \
             --arg sha256 "$SHA" \
-            --arg notes "Automated dev build $VERSION from $GITHUB_SHA" \
+            --arg notes "${{ steps.meta.outputs.channel }} build $VERSION" \
             '{version: $version, version_code: $version_code, min_version_code: $min_version_code,
               apk_url: $apk_url, sha256: $sha256, notes: $notes}' > dist/latest.json
 
           echo "asset=$APK_NAME" >> "$GITHUB_ENV"
-          echo "manifest:"; cat dist/latest.json
+          cat dist/latest.json
 
-      - name: Publish the dev release
+      - name: Publish the channel
         run: |
           set -euo pipefail
-          TAG="dev-latest"
-          # `asset` was written to $GITHUB_ENV by the previous step, so it is a
-          # shell variable here.
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          CHANNEL="${{ steps.meta.outputs.channel }}"
+          PRE="${{ steps.meta.outputs.prerelease }}"
           APK="dist/$asset"
           test -f "$APK"
 
-          # The first attempt got HTTP 500 from the releases endpoint, which is a
-          # server-side failure rather than a bad request, so retry with backoff
-          # instead of failing the build. An existing release is not an error:
-          # the assets are uploaded over the current ones.
+          # A 500 from the releases endpoint is a server-side failure, so retry
+          # it; an existing release is not an error, its assets are replaced.
           publish() {
             if gh release view "$TAG" >/dev/null 2>&1; then
               gh release upload "$TAG" "$APK" dist/latest.json --clobber
             else
-              gh release create "$TAG" "$APK" dist/latest.json \
-                --title "Development build" \
-                --prerelease \
-                --notes "Automated dev channel build ${asset}"
+              if [ "$CHANNEL" = "stable" ]; then
+                gh release create "$TAG" "$APK" dist/latest.json \
+                  --title "$VERSION" \
+                  --notes "Stable build $VERSION of the NativePHP plugins demo."
+              else
+                gh release create "$TAG" "$APK" dist/latest.json \
+                  --title "$VERSION" \
+                  --prerelease \
+                  --notes "Development build $VERSION of the NativePHP plugins demo."
+              fi
             fi
           }
 
           for attempt in 1 2 3 4; do
             if publish; then
-              echo "published on attempt ${attempt}"
-              exit 0
+              echo "published $TAG on attempt $attempt"
+              break
             fi
-            wait=$((attempt * 15))
-            echo "attempt ${attempt} failed; retrying in ${wait}s" >&2
-            sleep "${wait}"
+            delay=$((attempt * 15))
+            echo "attempt $attempt failed; retrying in ${delay}s" >&2
+            sleep "$delay"
+            if [ "$attempt" = 4 ]; then
+              echo "could not publish $TAG" >&2
+              exit 1
+            fi
           done
 
-          echo "could not publish the release after 4 attempts" >&2
-          exit 1
+      - name: Point the dev channel at this build
+        if: steps.meta.outputs.channel == 'dev'
+        run: |
+          set -euo pipefail
+          # `dev-latest` holds only the manifest: the APK stays in the immutable
+          # release above, so no 80 MB asset is duplicated on every build.
+          if ! gh release view dev-latest >/dev/null 2>&1; then
+            gh release create dev-latest \
+              --title "Development channel" \
+              --prerelease \
+              --notes "Manifest pointer for the newest dev build. The APK lives in its own release."
+          fi
+          gh release upload dev-latest dist/latest.json --clobber
+          echo "dev manifest updated"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Show the channel URL
+      - name: Summary
         run: |
-          echo "dev manifest: https://github.com/${GITHUB_REPOSITORY}/releases/download/dev-latest/latest.json"
+          echo "channel:  ${{ steps.meta.outputs.channel }}"
+          echo "version:  ${{ steps.meta.outputs.version }} (code ${{ steps.meta.outputs.code }})"
+          echo "release:  https://github.com/${GITHUB_REPOSITORY}/releases/tag/${{ steps.meta.outputs.tag }}"
+          if [ "${{ steps.meta.outputs.channel }}" = "dev" ]; then
+            echo "manifest: https://github.com/${GITHUB_REPOSITORY}/releases/download/dev-latest/latest.json"
+          else
+            echo "manifest: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/latest.json"
+          fi

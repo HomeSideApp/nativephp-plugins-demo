@@ -75,12 +75,36 @@ The script computes the SHA-256, writes `latest.json`, uploads both assets to
 the channel's release, and refuses to publish a `version_code` lower than the
 one already on that channel. It needs `gh` and `jq`.
 
-### The `dev` channel is published by CI
+### Both channels are published by CI
 
-`.github/workflows/release.yml` builds a signed APK on every push to `main` and
-publishes it, with its `latest.json`, to the `dev-latest` release. The version is
-`0.1.<run number>` and the `version_code` is the same run number, so every build
-is newer than the previous one.
+`.github/workflows/release.yml` builds and publishes one release per push, and
+every build keeps its own release, so an older version stays downloadable:
+
+| Branch | Channel | Release | Manifest |
+|---|---|---|---|
+| `develop` | `dev` | pre-release `dev-0.1.<run>` (APK + manifest) | `dev-latest/latest.json`, republished on every build and pointing at the immutable APK |
+| `main` | `stable` | release `v1.0.<run>` (APK + manifest) | `releases/latest/download/latest.json` |
+
+A stable build always carries a higher `version_code` than a dev build
+(`1000 + run` versus `run`), so switching from `dev` to `stable` offers an
+update, and switching back reports "up to date" instead of offering a
+downgrade — the policy the app enforces.
+
+The build stamps `config/build.php` before packaging, and the screen shows that
+version, so two builds are told apart on sight.
+
+### Watching an update happen
+
+1. Open the [`dev` releases](../../releases?q=dev-) and install an **older**
+   dev build (for example `dev-0.1.2`).
+2. Launch the demo, keep the `Development` channel and press *Check for
+   updates now*. It offers the newest dev build.
+3. Download, then *Install*: Android shows its own confirmation screen.
+4. Reopen the demo. The installed version in the header has changed, and the
+   update is no longer offered.
+5. Switch to `Stable`: a `1.0.x` build is newer than any `0.1.x`, so it is
+   offered as an update. Installing a stable build and switching back to
+   `Development` shows "up to date" — no downgrade.
 
 Signing uses `test-only.keystore`, committed on purpose: **it protects nothing**
 and exists so the demo can ship an APK without repository secrets. A real project
