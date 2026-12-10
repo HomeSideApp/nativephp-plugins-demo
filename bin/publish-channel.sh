@@ -36,6 +36,17 @@ case "$CHANNEL" in
 esac
 [ -f "$APK" ] || { echo "error: APK not found: $APK" >&2; exit 1; }
 [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "error: version_code must be a positive integer" >&2; exit 1; }
+
+# The version is SemVer 2.0.0 (MAJOR.MINOR.PATCH with optional -prerelease and
+# +build). A leading "v" is accepted and stripped: it belongs to the tag name,
+# not to the version, and keeping it would build a "vv1.0.0" tag.
+SEMVER='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?(\+[0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*)?$'
+RAW_VERSION="$VERSION"
+VERSION="${VERSION#v}"
+[[ "$VERSION" =~ $SEMVER ]] || {
+    echo "error: version must be SemVer MAJOR.MINOR.PATCH, got '$RAW_VERSION'" >&2
+    exit 1
+}
 command -v gh >/dev/null || { echo "error: the gh CLI is required" >&2; exit 1; }
 command -v jq >/dev/null || { echo "error: jq is required" >&2; exit 1; }
 
