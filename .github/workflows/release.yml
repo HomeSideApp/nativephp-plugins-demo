@@ -87,18 +87,13 @@ jobs:
       - name: Stamp the build information
         run: |
           set -euo pipefail
-          cat > config/build.php <<PHP
-          <?php
-
-          declare(strict_types=1);
-
-          // Written by .github/workflows/release.yml before packaging.
-          return [
-              'version' => '${{ steps.meta.outputs.version }}',
-              'code' => ${{ steps.meta.outputs.code }},
-          ];
-          PHP
+          # printf, not a heredoc: a heredoc inside a YAML block scalar keeps its
+          # indentation, and whitespace before `<?php` is emitted as output the
+          # moment the file is included, which corrupts the runtime's JSON.
+          printf "<?php\n\ndeclare(strict_types=1);\n\n// Written by .github/workflows/release.yml before packaging.\nreturn [\n    'version' => '%s',\n    'code' => %s,\n];\n" \
+            "${{ steps.meta.outputs.version }}" "${{ steps.meta.outputs.code }}" > config/build.php
           cat config/build.php
+          php -l config/build.php
 
       - name: Install the native project
         run: php artisan native:install android --no-interaction
