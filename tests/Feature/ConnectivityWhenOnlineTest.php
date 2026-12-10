@@ -8,14 +8,13 @@ use HomeSide\Network\Network;
 use Tests\TestCase;
 
 /**
- * The one-shot `whenOnline()` is drained by the plugin's own listener, outside
- * the component, so the instance that pressed the button is not the instance
- * that renders afterwards.
+ * `whenOnline()` runs the callback "once when the connection returns", but the
+ * screen cannot watch that happen: with the connection already up the callback
+ * runs before the arm is rendered, and when it waits for the event the plugin
+ * runs it after the component's own handler, in its own turn.
  *
- * The test builds two components on purpose: the first one arms the callback and
- * is captured by the closure, the second one is what a later turn renders with
- * the persisted state. The flag used to stay armed forever because the closure
- * wrote to the first one.
+ * The screen therefore clears the armed state from the event itself, which is
+ * what the plugin acts on. These tests pin that contract.
  */
 class ConnectivityWhenOnlineTest extends TestCase
 {
@@ -26,41 +25,51 @@ class ConnectivityWhenOnlineTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_the_armed_flag_clears_on_the_instance_that_renders(): void
+    public function test_a_returning_connection_clears_the_armed_state(): void
     {
         Network::fake(['online' => false, 'type' => 'none', 'metered' => false]);
 
-        // The turn where the user pressed "Arm whenOnline()".
-        $armed = new Connectivity;
-        $armed->mount();
-        $this->assertTrue($armed->whenOnlineArmed);
+        $component = new Connectivity;
+        $component->mount();
+        $this->assertTrue($component->whenOnlineArmed);
 
-        // A later turn: the runtime restores the state into a fresh instance.
-        $live = new Connectivity;
-        $live->whenOnlineArmed = true;
-
-        // The connection comes back and the plugin drains its callbacks.
+        // The device comes back: the plugin drains its callback and the runtime
+        // delivers the event to the screen.
         Network::handleStatusChange(new NetworkStatusChanged(true, 'wifi'));
+        $component->onNetworkStatus(true, 'wifi');
 
-        $live->render();
-
-        $this->assertFalse($live->whenOnlineArmed);
-        $this->assertContains('whenOnline() ran once, as promised', $live->log);
+        $this->assertFalse($component->whenOnlineArmed);
+        $this->assertContains('whenOnline() ran once, as promised', $component->log);
     }
 
     public function test_an_offline_event_leaves_it_armed(): void
     {
         Network::fake(['online' => false, 'type' => 'none', 'metered' => false]);
 
-        $armed = new Connectivity;
-        $armed->mount();
+        $component = new Connectivity;
+        $component->mount();
 
-        $live = new Connectivity;
-        $live->whenOnlineArmed = true;
+        $component->onNetworkStatus(false, 'none');
 
-        Network::handleStatusChange(new NetworkStatusChanged(false, 'none'));
-        $live->render();
+        $this->assertTrue($component->whenOnlineArmed);
+    }
 
-        $this->assertTrue($live->whenOnlineArmed);
+    public function test_reconnecting_twice_reports_the_one_shot_only_once(): void
+    {
+        Network::fake(['online' => false, 'type' => 'none', 'metered' => false]);
+
+        $component = new Connectivity;
+        $component->mount();
+
+        $component->onNetworkStatus(true, 'wifi');
+        $component->onNetworkStatus(true, 'mobile');
+
+        $runs = array_filter(
+            $component->log,
+            static fn (string $line): bool => $line === 'whenOnline() ran once, as promised',
+        );
+
+        $this->assertCount(1, $runs);
+        $this->assertFalse($component->whenOnlineArmed);
     }
 }
