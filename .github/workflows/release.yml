@@ -1,0 +1,141 @@
+name: release
+
+# Publishes the `dev` channel: an APK plus the latest.json manifest the app
+# fetches. Runs on every push to main (docs-only pushes are skipped) and can be
+# triggered by hand with an explicit version.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'SemVer version for this build (defaults to 0.1.<run number>)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PHP_VERSION: '8.5'
+  # Test-only signing material, committed on purpose so the demo can ship an APK
+  # without secrets. It protects nothing: this app is a demo, not a product. A
+  # real project keeps its keystore in repository secrets.
+  KEYSTORE: test-only.keystore
+  KEY_ALIAS: demokey
+  KEYSTORE_PASSWORD: android
+  KEY_PASSWORD: android
+  APP_ID: com.homeside.pluginsdemo
+
+jobs:
+  dev-channel:
+    name: build and publish the dev channel
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, sqlite3, pdo_sqlite, zip
+          coverage: none
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Resolve the build version
+        id: version
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION="0.1.${{ github.run_number }}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "Building $VERSION (code ${{ github.run_number }})"
+
+      - name: Install the native project
+        run: php artisan native:install android --no-interaction
+        env:
+          NATIVEPHP_APP_ID: ${{ env.APP_ID }}
+          NATIVEPHP_APP_VERSION: ${{ steps.version.outputs.version }}
+          NATIVEPHP_APP_VERSION_CODE: ${{ steps.version.outputs.code }}
+          NATIVEPHP_ANDROID_SDK_LOCATION: ${{ env.ANDROID_HOME }}
+
+      - name: Package a signed APK
+        run: |
+          php -d memory_limit=-1 artisan native:package android --no-interaction \
+            --keystore "$KEYSTORE" \
+            --keystore-password "$KEYSTORE_PASSWORD" \
+            --key-alias "$KEY_ALIAS" \
+            --key-password "$KEY_PASSWORD" \
+            --build-type release \
+            --output dist
+        env:
+          NATIVEPHP_APP_ID: ${{ env.APP_ID }}
+          NATIVEPHP_APP_VERSION: ${{ steps.version.outputs.version }}
+          NATIVEPHP_APP_VERSION_CODE: ${{ steps.version.outputs.code }}
+          NATIVEPHP_ANDROID_SDK_LOCATION: ${{ env.ANDROID_HOME }}
+
+      - name: Write the channel manifest
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          CODE="${{ steps.version.outputs.code }}"
+
+          APK_SOURCE="$(find dist -name '*.apk' -type f | head -1)"
+          if [ -z "$APK_SOURCE" ]; then
+            echo "no APK was produced in dist/" >&2
+            exit 1
+          fi
+
+          APK_NAME="app-${VERSION}.apk"
+          cp "$APK_SOURCE" "dist/$APK_NAME"
+          SHA="$(sha256sum "dist/$APK_NAME" | cut -d' ' -f1)"
+
+          jq -n \
+            --arg version "$VERSION" \
+            --argjson version_code "$CODE" \
+            --argjson min_version_code 0 \
+            --arg apk_url "https://github.com/${GITHUB_REPOSITORY}/releases/download/dev-latest/${APK_NAME}" \
+            --arg sha256 "$SHA" \
+            --arg notes "Automated dev build $VERSION from $GITHUB_SHA" \
+            '{version: $version, version_code: $version_code, min_version_code: $min_version_code,
+              apk_url: $apk_url, sha256: $sha256, notes: $notes}' > dist/latest.json
+
+          echo "asset=$APK_NAME" >> "$GITHUB_ENV"
+          echo "manifest:"; cat dist/latest.json
+
+      - name: Publish the dev release
+        run: |
+          set -euo pipefail
+          TAG="dev-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "dist/${{ env.asset }}" dist/latest.json --clobber
+          else
+            # A pre-release keeps it out of `releases/latest`, which is the
+            # `stable` channel's manifest URL.
+            gh release create "$TAG" "dist/${{ env.asset }}" dist/latest.json \
+              --title "Development build" \
+              --prerelease \
+              --notes "Automated dev channel: the newest build on \`dev\`."
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Show the channel URL
+        run: |
+          echo "dev manifest: https://github.com/${GITHUB_REPOSITORY}/releases/download/dev-latest/latest.json"

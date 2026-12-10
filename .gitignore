@@ -32,3 +32,6 @@ Thumbs.db
 # Signing material: never committed
 *.jks
 *.keystore
+# Test-only signing key for the demo CI; it protects nothing and is documented
+# in the README. A real release key belongs in repository secrets.
+!test-only.keystore

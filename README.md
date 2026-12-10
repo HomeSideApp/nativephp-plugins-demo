@@ -75,6 +75,17 @@ The script computes the SHA-256, writes `latest.json`, uploads both assets to
 the channel's release, and refuses to publish a `version_code` lower than the
 one already on that channel. It needs `gh` and `jq`.
 
+### The `dev` channel is published by CI
+
+`.github/workflows/release.yml` builds a signed APK on every push to `main` and
+publishes it, with its `latest.json`, to the `dev-latest` release. The version is
+`0.1.<run number>` and the `version_code` is the same run number, so every build
+is newer than the previous one.
+
+Signing uses `test-only.keystore`, committed on purpose: **it protects nothing**
+and exists so the demo can ship an APK without repository secrets. A real project
+keeps its keystore in secrets and never in the tree.
+
 ## The four frontend stacks
 
 One app cannot load Livewire 3 and Livewire 4 at once, nor two Inertia adapters
