@@ -77,7 +77,7 @@ jobs:
 
       - name: Package a signed APK
         run: |
-          php -d memory_limit=-1 artisan native:package android --no-interaction \
+          php -d memory_limit=-1 artisan native:package android --no-interaction --no-tty \
             --keystore "$KEYSTORE" \
             --keystore-password "$KEYSTORE_PASSWORD" \
             --key-alias "$KEY_ALIAS" \
@@ -123,12 +123,17 @@ jobs:
         run: |
           set -euo pipefail
           TAG="dev-latest"
+          # `asset` was written to $GITHUB_ENV by the previous step, so it is a
+          # shell variable here; `${{ env.asset }}` would have been resolved
+          # before the build ran and come out empty.
+          APK="dist/$asset"
+          test -f "$APK"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "dist/${{ env.asset }}" dist/latest.json --clobber
+            gh release upload "$TAG" "$APK" dist/latest.json --clobber
           else
             # A pre-release keeps it out of `releases/latest`, which is the
             # `stable` channel's manifest URL.
-            gh release create "$TAG" "dist/${{ env.asset }}" dist/latest.json \
+            gh release create "$TAG" "$APK" dist/latest.json \
               --title "Development build" \
               --prerelease \
               --notes "Automated dev channel: the newest build on \`dev\`."
