@@ -12,7 +12,7 @@
         "php": "^8.3",
         "homeside/nativephp-apk-updater": "^1.0.0",
         "homeside/nativephp-network": "^1.0.0",
-        "homeside/nativephp-vision": "dev-develop",
+        "homeside/nativephp-vision": "^0.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "nativephp/mobile": "^4.9",

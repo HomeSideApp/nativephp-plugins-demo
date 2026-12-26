@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "12cf849073a00573248940f2a798b6de",
+    "content-hash": "f8eb8613ad6f91e08e65d3e814da31bc",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1420,7 +1420,7 @@
         },
         {
             "name": "homeside/nativephp-vision",
-            "version": "dev-develop",
+            "version": "v0.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/HomeSideApp/nativephp-vision.git",
@@ -1441,7 +1441,6 @@
                 "orchestra/testbench": "^10.0",
                 "pestphp/pest": "^2.7|^3.0|^4.0"
             },
-            "default-branch": true,
             "type": "nativephp-plugin",
             "extra": {
                 "laravel": {
@@ -1482,10 +1481,10 @@
             ],
             "description": "NativePHP Mobile plugin for barcode scanning and offline text recognition (OCR).",
             "support": {
-                "source": "https://github.com/HomeSideApp/nativephp-vision/tree/develop",
+                "source": "https://github.com/HomeSideApp/nativephp-vision/tree/v0.1.0",
                 "issues": "https://github.com/HomeSideApp/nativephp-vision/issues"
             },
-            "time": "2026-12-26T17:34:01+00:00"
+            "time": "2026-12-26T19:33:50+00:00"
         },
         {
             "name": "laravel/framework",
@@ -9660,9 +9659,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "homeside/nativephp-vision": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
