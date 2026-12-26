@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6f8909a7467900ec17868a647dd9e646",
+    "content-hash": "12cf849073a00573248940f2a798b6de",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1419,6 +1419,75 @@
             "time": "2026-12-10T16:08:43+00:00"
         },
         {
+            "name": "homeside/nativephp-vision",
+            "version": "dev-develop",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/HomeSideApp/nativephp-vision.git",
+                "reference": "874937907d866a844d2bf03bdc6cd041e2c88c14"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/HomeSideApp/nativephp-vision/zipball/874937907d866a844d2bf03bdc6cd041e2c88c14",
+                "reference": "874937907d866a844d2bf03bdc6cd041e2c88c14",
+                "shasum": ""
+            },
+            "require": {
+                "nativephp/mobile": "^4.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.27",
+                "orchestra/testbench": "^10.0",
+                "pestphp/pest": "^2.7|^3.0|^4.0"
+            },
+            "default-branch": true,
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "HomeSide\\Vision\\VisionServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "HomeSide\\Vision\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "pest"
+                ],
+                "lint": [
+                    "pint --test"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "HomeSide",
+                    "email": "dev@homeside.app"
+                }
+            ],
+            "description": "NativePHP Mobile plugin for barcode scanning and offline text recognition (OCR).",
+            "support": {
+                "source": "https://github.com/HomeSideApp/nativephp-vision/tree/develop",
+                "issues": "https://github.com/HomeSideApp/nativephp-vision/issues"
+            },
+            "time": "2026-12-26T17:34:01+00:00"
+        },
+        {
             "name": "laravel/framework",
             "version": "v13.45.0",
             "source": {
@@ -2599,6 +2668,61 @@
                 "source": "https://github.com/NativePHP/mobile-air/tree/4.9.0"
             },
             "time": "2026-11-26T22:52:50+00:00"
+        },
+        {
+            "name": "nativephp/mobile-camera",
+            "version": "1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/NativePHP/mobile-camera.git",
+                "reference": "8a7d215413fb0979cb0c86f9c8499f883a671077"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/NativePHP/mobile-camera/zipball/8a7d215413fb0979cb0c86f9c8499f883a671077",
+                "reference": "8a7d215413fb0979cb0c86f9c8499f883a671077",
+                "shasum": ""
+            },
+            "require": {
+                "nativephp/mobile": "^3.0 || ^4.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^10.0",
+                "pestphp/pest": "^2.7|^3.0|^4.0"
+            },
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Native\\Mobile\\Providers\\CameraServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Native\\Mobile\\Providers\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "NativePHP",
+                    "email": "info@nativephp.com"
+                }
+            ],
+            "description": "Camera plugin for NativePHP Mobile (Photo capture, Video recording, Gallery picker)",
+            "support": {
+                "issues": "https://github.com/NativePHP/mobile-camera/issues",
+                "source": "https://github.com/NativePHP/mobile-camera/tree/1.1.0"
+            },
+            "time": "2026-10-22T15:11:58+00:00"
         },
         {
             "name": "nativephp/mobile-ui",
@@ -9536,7 +9660,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "homeside/nativephp-vision": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

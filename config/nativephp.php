@@ -173,9 +173,9 @@ return [
     */
 
     'permissions' => [
-        // 'NSCameraUsageDescription' => 'Used to take a profile photo.',
+        'NSCameraUsageDescription' => 'The plugins demo uses the camera to scan barcodes and QR codes, and to read text from photos.',
+        'NSPhotoLibraryUsageDescription' => 'The plugins demo selects photos from your library to scan codes and read text.',
         // 'NSMicrophoneUsageDescription' => 'Used to record audio with your videos.',
-        // 'NSPhotoLibraryUsageDescription' => 'Used to select photos for your post.',
     ],
 
     /*

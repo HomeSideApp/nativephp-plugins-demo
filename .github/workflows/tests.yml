@@ -169,7 +169,7 @@ jobs:
       - name: JavaScript client tests
         run: npx vitest run
 
-  # Both plugins have to pass NativePHP's own validator, with no errors.
+  # Every plugin the demo installs has to pass NativePHP's own validator, with no errors.
   plugins:
     name: plugin validation
     runs-on: ubuntu-latest
@@ -191,3 +191,9 @@ jobs:
 
       - name: Validate homeside/nativephp-network
         run: php artisan native:plugin:validate vendor/homeside/nativephp-network
+
+      - name: Validate homeside/nativephp-vision
+        run: php artisan native:plugin:validate vendor/homeside/nativephp-vision
+
+      - name: Validate nativephp/mobile-camera
+        run: php artisan native:plugin:validate vendor/nativephp/mobile-camera

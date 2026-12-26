@@ -28,6 +28,7 @@
 
     <button variant="ghost" size="sm" @press="check">Check for updates now</button>
     <button variant="secondary" size="sm" @press="goToConnectivity">Connectivity →</button>
+    <button variant="secondary" size="sm" @press="goToVision">Vision →</button>
 
     @if ($state === 'unknown')
         <text class="text-sm text-zinc-500">No check has run yet on this channel.</text>

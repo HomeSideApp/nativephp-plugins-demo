@@ -1,12 +1,13 @@
 # nativephp-plugins-demo
 
-A small NativePHP Mobile app that exercises two community plugins on a real
+A small NativePHP Mobile app that exercises three community plugins on a real
 device, so you can see them work without building anything:
 
 - **[homeside/nativephp-apk-updater](https://github.com/HomeSideApp/nativephp-apk-updater)** — self-hosted APK updates: download, checksum, system installer.
 - **[homeside/nativephp-network](https://github.com/HomeSideApp/nativephp-network)** — connectivity status and change events.
+- **[homeside/nativephp-vision](https://github.com/HomeSideApp/nativephp-vision)** — barcode/QR scanning (live camera and image files) and offline OCR.
 
-Both screens are EDGE native UI (`NativeComponent` + SwiftUI/Compose), not web
+Every screen is EDGE native UI (`NativeComponent` + SwiftUI/Compose), not web
 views.
 
 ## Install the demo
@@ -29,6 +30,42 @@ whole update cycle: check → download with progress → install.
 **Connectivity** (`/connectivity`) — the current status, a live log of
 `NetworkStatusChanged`, and a `whenOnline()` one-shot. Turn airplane mode on and
 off; each transition appends a line, and the one-shot fires once.
+
+**Vision** (`/vision`) — the barcode/OCR plugin's contract in four sections,
+reachable from the updater's *Vision →* button:
+
+- **Escanear en vivo** — pick `QR`, `EAN-13` or `All` and press *Escanear*:
+  `Vision::scan()->formats(...)->continuous(false)->prompt(...)->id('demo-scan')`
+  dispatches `Vision.Scan` with the chosen formats; *Cancelar* dispatches
+  `Vision.cancel('demo-scan')` as `Vision.Cancel`. Every reading arrives as
+  `CodeScanned`, appended to the event log with its code, format and timestamp.
+- **Escanear imagen** — opens the gallery picker (`Camera::pickImages('image')`
+  → `Camera.PickMedia` → `MediaSelected`) and calls
+  `Vision::scanImage($path, $formats, 'demo-image')`; `CodesDetected` renders each
+  detected code with its format, or `sin códigos` when the image has none, and
+  logs the payload summary.
+- **OCR** — opens the same gallery picker and calls
+  `Vision::recognizeText($path, ['es', 'en'], false, 'demo-ocr')`;
+  `TextRecognized` renders the extracted text with its line count, and
+  `RecognitionFailed` shows the failure reason.
+- **Registro de eventos** — the live log of every received event
+  (`CodeScanned`, `CodesDetected`, `ScanCancelled`, `ScanFailed`,
+  `TextRecognized`, `RecognitionFailed` and `MediaSelected`) with its payload
+  summary; *Limpiar* clears the log and the result panels.
+
+Vision needs the camera and gallery permissions. On Android the plugins'
+`nativephp.json` manifests declare `android.permission.CAMERA` and the build
+merges them into the manifest; on iOS the plugins ship the usage strings and
+the demo overrides `NSCameraUsageDescription` and
+`NSPhotoLibraryUsageDescription` explicitly under `config/nativephp.php` →
+`permissions`.
+
+`homeside/nativephp-vision` is installed from its GitHub repository on
+`dev-develop` (it is not published on Packagist yet), so `composer install`
+needs access to that repository. The gallery picker calls the core
+`Camera.PickMedia` bridge function, whose native implementation lives in
+`nativephp/mobile-camera` (`^1.1`); that plugin is installed and allowlisted in
+`app/Providers/NativeServiceProvider.php` alongside the Vision plugin.
 
 ## Two channels, like a real app
 
@@ -129,7 +166,13 @@ Livewire ones, `npm run build` plus `npx vitest run` for the JavaScript ones.
 
 ## What this demo does not cover
 
-- **iOS.** Both plugins are Android-only; the demo is built for Android.
+- **iOS runtime.** `apk-updater` and `network` are Android-only, and the demo
+  APK is built for Android. `nativephp-vision` ships Android and iOS code, but
+  its iOS implementation is not exercised here (it needs macOS/Xcode or a real
+  device).
+- **Real scanning in CI.** The unit tests pin the bridge payloads and event
+  handling with `Native::fakeBridge()`; live camera scanning and ML Kit /
+  AVFoundation OCR need a device or emulator with a camera and real images.
 - **Silent install.** Android always shows its own confirmation screen; the
   plugin cannot bypass it.
 - **A signed release pipeline.** The publish script expects an APK you built

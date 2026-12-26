@@ -151,6 +151,11 @@ final class Updater extends NativeComponent
         $this->navigate('/connectivity');
     }
 
+    public function goToVision(): void
+    {
+        $this->navigate('/vision');
+    }
+
     public function openInstallSettings(): void
     {
         $result = ApkUpdater::openInstallSettings();

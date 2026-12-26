@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\NativeComponents\Connectivity;
 use App\NativeComponents\Updater;
+use App\NativeComponents\Vision;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -22,14 +23,17 @@ class NativeScreensTest extends TestCase
 
         $this->assertContains('updater', $uris);
         $this->assertContains('connectivity', $uris);
+        $this->assertContains('vision', $uris);
     }
 
     public function test_both_components_and_views_exist(): void
     {
         $this->assertTrue(class_exists(Updater::class));
         $this->assertTrue(class_exists(Connectivity::class));
+        $this->assertTrue(class_exists(Vision::class));
 
         $this->assertTrue(view()->exists('native.updater'));
         $this->assertTrue(view()->exists('native.connectivity'));
+        $this->assertTrue(view()->exists('native.vision'));
     }
 }

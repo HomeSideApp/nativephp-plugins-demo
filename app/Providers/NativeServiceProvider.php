@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use Homeside\ApkUpdater\ApkUpdaterServiceProvider;
 use HomeSide\Network\NetworkServiceProvider;
+use HomeSide\Vision\VisionServiceProvider;
 use Illuminate\Support\ServiceProvider;
+use Native\Mobile\Providers\CameraServiceProvider;
 use Native\Mobile\UI\NativeUIServiceProvider;
 
 class NativeServiceProvider extends ServiceProvider
@@ -40,7 +42,8 @@ class NativeServiceProvider extends ServiceProvider
             ApkUpdaterServiceProvider::class,
             NetworkServiceProvider::class,
             NativeUIServiceProvider::class,
-
+            CameraServiceProvider::class,
+            VisionServiceProvider::class,
         ];
     }
 }

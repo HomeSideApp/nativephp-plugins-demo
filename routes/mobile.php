@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\NativeComponents\Connectivity;
 use App\NativeComponents\Updater;
+use App\NativeComponents\Vision;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,3 +21,4 @@ use Illuminate\Support\Facades\Route;
 Route::native('/', Updater::class)->name('updater');
 Route::native('/updater', Updater::class);
 Route::native('/connectivity', Connectivity::class)->name('connectivity');
+Route::native('/vision', Vision::class)->name('vision');
