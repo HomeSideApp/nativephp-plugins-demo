@@ -1424,12 +1424,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/HomeSideApp/nativephp-vision.git",
-                "reference": "874937907d866a844d2bf03bdc6cd041e2c88c14"
+                "reference": "78ede9de91026807827136ba42d918b36c13eb47"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/HomeSideApp/nativephp-vision/zipball/874937907d866a844d2bf03bdc6cd041e2c88c14",
-                "reference": "874937907d866a844d2bf03bdc6cd041e2c88c14",
+                "url": "https://api.github.com/repos/HomeSideApp/nativephp-vision/zipball/78ede9de91026807827136ba42d918b36c13eb47",
+                "reference": "78ede9de91026807827136ba42d918b36c13eb47",
                 "shasum": ""
             },
             "require": {
