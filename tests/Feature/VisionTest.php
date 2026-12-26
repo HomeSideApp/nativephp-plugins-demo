@@ -49,6 +49,29 @@ class VisionTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_the_vision_screen_wraps_every_section_in_a_scroll_view(): void
+    {
+        $tree = Native::test(VisionScreen::class, platform: 'android')->tree();
+        $scrolls = $this->findNodesByType($tree, 'scroll_view');
+
+        $this->assertCount(1, $scrolls, 'Vision screen must render exactly one scroll_view container.');
+
+        $texts = $this->visibleTexts($scrolls[0]);
+
+        foreach ([
+            'Escanear en vivo',
+            'Escanear imagen',
+            'Elegir imagen para escanear',
+            'OCR',
+            'Elegir imagen para OCR',
+            'Registro de eventos',
+            'Limpiar',
+            '← Back to updates',
+        ] as $label) {
+            $this->assertContains($label, $texts, "Section [{$label}] is outside the scroll view.");
+        }
+    }
+
     public function test_the_vision_screen_is_routed_and_renders_every_section(): void
     {
         $uris = collect(Route::getRoutes()->getRoutes())
@@ -347,6 +370,48 @@ class VisionTest extends TestCase
 
         $this->assertSame('UNREADABLE_IMAGE', $screen->get('ocrNotice'));
         $screen->assertSee('UNREADABLE_IMAGE');
+    }
+
+    /**
+     * @param  array<string, mixed>  $node
+     * @return list<array<string, mixed>>
+     */
+    private function findNodesByType(array $node, string $type): array
+    {
+        $found = [];
+
+        if (($node['type'] ?? null) === $type) {
+            $found[] = $node;
+        }
+
+        foreach ($node['children'] ?? [] as $child) {
+            $found = array_merge($found, $this->findNodesByType($child, $type));
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  array<string, mixed>  $node
+     * @return list<string>
+     */
+    private function visibleTexts(array $node): array
+    {
+        $texts = [];
+
+        foreach (['text', 'label', 'title', 'subtitle', 'placeholder', 'value', 'alt', 'a11y_label', 'headline', 'supporting', 'overline', 'heading'] as $key) {
+            $value = $node['props'][$key] ?? null;
+
+            if (is_string($value) && $value !== '') {
+                $texts[] = $value;
+            }
+        }
+
+        foreach ($node['children'] ?? [] as $child) {
+            $texts = array_merge($texts, $this->visibleTexts($child));
+        }
+
+        return $texts;
     }
 
     public function test_limpiar_clears_the_event_log_and_results(): void
